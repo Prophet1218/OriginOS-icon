@@ -98,4 +98,13 @@
     <string name="widget_icon_desc">A single app icon in your current style, without the shortcut badge. You pick the app when placing it.</string>
     <string name="widget_icon_pick">Choose an app</string>
     <string name="widget_pin_manual">Your launcher can\'t add it from here: long-press the home screen → Widgets → OriginOS Icon.</string>
+    <string name="apply_icons">Apply icons with Themes</string>
+    <string name="apply_tap_hint">Tap \"Apply\" at the bottom of the Themes screen.</string>
+    <string name="access_title">All files access needed</string>
+    <string name="access_text">To apply icons system-wide, the icon set is placed in the Themes app\'s folder. Allow \"All files access\" for OriginOS Icon, then come back and tap the button again.</string>
+    <string name="access_open_settings">Open settings</string>
+    <string name="apply_failed">Couldn\'t open the Themes app</string>
+    <string name="apply_failed_text">Send me this log so I can fix it:</string>
+    <string name="copy_log">Copy log</string>
+    <string name="close">Close</string>
 </resources>

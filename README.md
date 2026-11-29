@@ -13,7 +13,8 @@ The UI is in **English and Hungarian** and follows the phone's language.
 - Ways to get the icons on the home screen:
   - **Pinned shortcuts**, one by one or as a batch.
   - **1×1 icon widget**, which has no shortcut badge.
-  - **Export as an icon theme (.itz)** for the vivo Themes app.
+  - **Apply with Themes** (OriginOS 7): the icon set is placed as an unpacked theme in the Themes app's folder, and the Themes preview opens. Tap *Apply* there to change the icons everywhere. Needs "All files access".
+  - **Export as an icon theme (.itz)** file.
 
 ### Themes (.itz)
 - Open any `.itz` file and see its title, author, preview and contents, then pass it to the Themes app.

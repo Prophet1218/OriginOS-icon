@@ -78,6 +78,11 @@ import com.prophet1218.originosicon.icons.IconPackRepository
 import com.prophet1218.originosicon.icons.IconStyle
 import com.prophet1218.originosicon.themes.Itz
 import com.prophet1218.originosicon.themes.ThemeFiles
+import com.prophet1218.originosicon.themes.VivoThemeInstaller
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import com.prophet1218.originosicon.widgets.WidgetKit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -111,6 +116,8 @@ fun IconsScreen(modifier: Modifier = Modifier) {
     var queueIndex by remember { mutableIntStateOf(0) }
     var exporting by remember { mutableStateOf(false) }
     var exportedUri by remember { mutableStateOf<Uri?>(null) }
+    var askAccess by remember { mutableStateOf(false) }
+    var errorLog by remember { mutableStateOf<String?>(null) }
 
     fun settingsChanged() {
         version = prefs.overrideVersion
@@ -256,7 +263,34 @@ fun IconsScreen(modifier: Modifier = Modifier) {
                             Text(stringResource(if (selecting) R.string.cancel else R.string.select_apps))
                         }
                     }
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    Button(
+                        enabled = apps != null && !exporting,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        onClick = {
+                            val list = apps ?: return@Button
+                            if (!VivoThemeInstaller.hasAllFilesAccess()) {
+                                askAccess = true
+                                return@Button
+                            }
+                            exporting = true
+                            scope.launch {
+                                val log = StringBuilder()
+                                val result = runCatching {
+                                    val staged = withContext(Dispatchers.Default) { stageForThemes(context, list, style, log) }
+                                    VivoThemeInstaller.openIconsPreview(context, staged, log)
+                                }
+                                exporting = false
+                                result.onSuccess {
+                                    Toast.makeText(context, R.string.apply_tap_hint, Toast.LENGTH_LONG).show()
+                                }.onFailure {
+                                    log.appendLine("ERROR: ${it.javaClass.name}: ${it.message}")
+                                    it.cause?.let { c -> log.appendLine("cause: ${c.javaClass.name}: ${c.message}") }
+                                    errorLog = log.toString()
+                                }
+                            }
+                        },
+                    ) { Text(stringResource(R.string.apply_icons)) }
+                    Row(Modifier.padding(horizontal = 16.dp)) {
                         TextButton(
                             enabled = apps != null && !exporting,
                             onClick = {
@@ -419,6 +453,57 @@ fun IconsScreen(modifier: Modifier = Modifier) {
     }
 
     exportedUri?.let { uri -> SavedFileDialog(uri) { exportedUri = null } }
+
+    if (askAccess) {
+        AlertDialog(
+            onDismissRequest = { askAccess = false },
+            title = { Text(stringResource(R.string.access_title)) },
+            text = { Text(stringResource(R.string.access_text)) },
+            confirmButton = {
+                TextButton(onClick = { askAccess = false; VivoThemeInstaller.requestAllFilesAccess(context) }) {
+                    Text(stringResource(R.string.access_open_settings))
+                }
+            },
+            dismissButton = { TextButton(onClick = { askAccess = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+
+    errorLog?.let { log ->
+        val clipboard = LocalClipboardManager.current
+        AlertDialog(
+            onDismissRequest = { errorLog = null },
+            title = { Text(stringResource(R.string.apply_failed)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(R.string.apply_failed_text))
+                    Text(log, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { clipboard.setText(AnnotatedString(log)); errorLog = null }) {
+                    Text(stringResource(R.string.copy_log))
+                }
+            },
+            dismissButton = { TextButton(onClick = { errorLog = null }) { Text(stringResource(R.string.close)) } },
+        )
+    }
+}
+
+/** Renders every app at 240 px and writes the unpacked theme folder for the Themes app. */
+private fun stageForThemes(
+    context: android.content.Context,
+    apps: List<AppEntry>,
+    style: IconStyle,
+    log: StringBuilder,
+): VivoThemeInstaller.Staged {
+    val engine = App.instance.iconEngine
+    val icons = LinkedHashMap<String, Pair<List<String>, Bitmap>>()
+    apps.forEach { a ->
+        runCatching { icons[a.packageName] = listOf(a.component.className) to engine.render(a, size = 240) }
+    }
+    log.appendLine("rendered ${icons.size}/${apps.size} icons, style $style")
+    val title = "OriginOS Icon • " + context.getString(style.title)
+    return VivoThemeInstaller.stageIcons(title, icons, previewGrid(icons.values.take(24).map { it.second }), log)
 }
 
 /** Renders every app with the current settings and writes an icon .itz to Downloads. */

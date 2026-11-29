@@ -97,4 +97,13 @@
     <string name="widget_icon_desc">Egyetlen app ikonja a jelenlegi stílusban, parancsikon-jelvény nélkül. Kitételkor választod ki az appot.</string>
     <string name="widget_icon_pick">Válassz appot</string>
     <string name="widget_pin_manual">Az indítód innen nem tudja kitenni: nyomd hosszan a kezdőképernyőt → Widgetek → OriginOS Icon.</string>
+    <string name="apply_icons">Ikonok alkalmazása a Témákkal</string>
+    <string name="apply_tap_hint">Koppints az „Alkalmaz” gombra a Témák képernyő alján.</string>
+    <string name="access_title">Teljes fájlhozzáférés kell</string>
+    <string name="access_text">Az ikonok rendszerszintű alkalmazásához az ikonkészlet a Témák app mappájába kerül. Engedélyezd az OriginOS Icon számára az „Összes fájl kezelése” jogot, majd gyere vissza és koppints újra a gombra.</string>
+    <string name="access_open_settings">Beállítások megnyitása</string>
+    <string name="apply_failed">Nem sikerült megnyitni a Témák appot</string>
+    <string name="apply_failed_text">Küldd el nekem ezt a naplót, hogy javíthassam:</string>
+    <string name="copy_log">Napló másolása</string>
+    <string name="close">Bezárás</string>
 </resources>
