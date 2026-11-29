@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_bg_you">@android:color/system_accent2_50</color>
+    <color name="widget_text_you">@android:color/system_accent1_900</color>
+    <color name="widget_text_secondary_you">@android:color/system_accent2_700</color>
+    <color name="widget_hand_you">@android:color/system_accent1_700</color>
+    <color name="widget_dial_you">@android:color/system_accent2_200</color>
+    <color name="widget_second_hand">#FFE5484D</color>
+    <color name="launcher_bg">#FF1B1F2A</color>
+</resources>

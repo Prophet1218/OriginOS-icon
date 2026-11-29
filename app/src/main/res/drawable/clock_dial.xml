@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp" android:height="200dp" android:viewportWidth="200" android:viewportHeight="200">
+    <path android:fillColor="@color/widget_dial_you" android:pathData="M100,8 L100,8 M98,8 h4 v14 h-4z M98,178 h4 v14 h-4z M8,98 v4 h14 v-4z M178,98 v4 h14 v-4z" />
+    <path android:fillColor="@color/widget_dial_you" android:pathData="M146,20.3 l3.5,2 -5,8.7 -3.5,-2z M177.7,52.5 l2,3.5 -8.7,5 -2,-3.5z M177.7,147.5 l-2,3.5 -8.7,-5 2,-3.5z M146,179.7 l-3.5,2 -5,-8.7 3.5,-2z M54,179.7 l-3.5,-2 5,-8.7 3.5,2z M22.3,147.5 l-2,-3.5 8.7,-5 2,3.5z M22.3,52.5 l2,-3.5 8.7,5 -2,3.5z M54,20.3 l3.5,-2 5,8.7 -3.5,2z" />
+</vector>
