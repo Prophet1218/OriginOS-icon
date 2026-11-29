@@ -54,16 +54,21 @@ object IconRenderer {
 
     // ---------------------------------------------------------------- shapes
 
-    /** OriginOS-like squircle (continuous corner approximation). */
-    fun shapePath(size: Float): Path {
+    /** OriginOS squircle: a superellipse |x|^n + |y|^n = 1 with n = 4.2, like the system icons. */
+    fun shapePath(size: Float, inset: Float = 0f): Path {
         val p = Path()
-        val r = size * 0.5f
-        val k = size * 0.04f // how far the curve control points sit from the corners
-        p.moveTo(r, 0f)
-        p.cubicTo(size - k, 0f, size, k, size, r)
-        p.cubicTo(size, size - k, size - k, size, r, size)
-        p.cubicTo(k, size, 0f, size - k, 0f, r)
-        p.cubicTo(0f, k, k, 0f, r, 0f)
+        val r = (size - 2 * inset) / 2f
+        val c = size / 2f
+        val n = 4.2
+        val steps = 160
+        for (i in 0..steps) {
+            val t = 2.0 * Math.PI * i / steps
+            val ct = kotlin.math.cos(t)
+            val st = kotlin.math.sin(t)
+            val x = c + r * (Math.signum(ct) * Math.pow(kotlin.math.abs(ct), 2.0 / n)).toFloat()
+            val y = c + r * (Math.signum(st) * Math.pow(kotlin.math.abs(st), 2.0 / n)).toFloat()
+            if (i == 0) p.moveTo(x, y) else p.lineTo(x, y)
+        }
         p.close()
         return p
     }

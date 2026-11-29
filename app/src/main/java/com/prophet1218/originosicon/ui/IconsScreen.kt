@@ -499,7 +499,10 @@ private fun stageForThemes(
     val engine = App.instance.iconEngine
     val icons = LinkedHashMap<String, Pair<List<String>, Bitmap>>()
     apps.forEach { a ->
-        runCatching { icons[a.packageName] = listOf(a.component.className) to engine.render(a, size = 240) }
+        runCatching {
+            icons[a.packageName] = listOf(a.component.className) to
+                VivoThemeInstaller.onCanvas(engine.render(a, size = VivoThemeInstaller.ICON))
+        }
     }
     log.appendLine("rendered ${icons.size}/${apps.size} icons, style $style")
     val title = "OriginOS Icon • " + context.getString(style.title)

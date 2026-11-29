@@ -41,13 +41,20 @@ object VivoThemeInstaller {
     /** Theme part type the preview applies; 2 = launcher icons only. */
     private const val PART_ICONS = 2
 
-    private val TRANSPARENT_LAUNCHER = listOf(
+    /**
+     * OriginOS 7 theme icons are 240×240 canvases with the visible icon (148 px) centred in them;
+     * the launcher scales the whole canvas into its icon slot, so the padding matters.
+     */
+    const val CANVAS = 240
+    const val ICON = 148
+
+    /** Plates the launcher puts behind un-themed apps: the icon shape in black. */
+    private val BG_LAUNCHER = listOf(
         "icon_bg_one", "icon_bg_two", "icon_bg_three", "icon_bg_four", "icon_bg_five", "icon_bg_six", "icon_bg_seven",
-        "icon_bg_one_1x2", "icon_bg_one_2x1", "icon_bg_one_2x2",
         "icon_bg_4x7_1x1", "icon_bg_4x7_1x2", "icon_bg_4x7_2x1", "icon_bg_4x7_2x2",
         "icon_bg_5x9_1x1", "icon_bg_5x9_1x2", "icon_bg_5x9_2x1", "icon_bg_5x9_2x2",
-        "icon_cover", "icon_mix",
     )
+    private val TRANSPARENT_LAUNCHER = listOf("icon_cover", "icon_mix")
     private val MASK_LAUNCHER = buildList {
         add("icon_mask"); add("icon_mask_two"); add("icon_google_mask")
         for (grid in listOf("4x7", "5x9")) for (size in listOf("big", "small")) for (span in listOf("1x1", "1x2", "2x1", "2x2")) {
@@ -103,10 +110,12 @@ object VivoThemeInstaller {
         }
 
         File(folder, "launcher/iconsize.xml").writeText(ICON_SIZE_XML)
-        val transparent = createBitmap(240, 240).png()
-        val mask = maskBitmap(240).png()
+        val transparent = createBitmap(CANVAS, CANVAS).png()
+        val mask = shapeBitmap(Color.WHITE).png()
+        val plate = shapeBitmap(Color.BLACK).png()
         TRANSPARENT_LAUNCHER.forEach { File(folder, "launcher/$it.png").writeBytes(transparent) }
         MASK_LAUNCHER.forEach { File(folder, "launcher/$it.png").writeBytes(mask) }
+        BG_LAUNCHER.forEach { File(folder, "launcher/$it.png").writeBytes(plate) }
 
         val previewFile = File(folder, "preview/preview_icons_0.png")
         val previewBytes = preview.png()
@@ -118,9 +127,19 @@ object VivoThemeInstaller {
         return Staged(id, title, folder, previewFile)
     }
 
-    private fun maskBitmap(size: Int): Bitmap {
-        val bmp = createBitmap(size, size)
-        Canvas(bmp).drawPath(IconRenderer.shapePath(size.toFloat()), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
+    /** The icon shape (148 px) centred on the 240 px canvas. */
+    private fun shapeBitmap(color: Int): Bitmap {
+        val bmp = createBitmap(CANVAS, CANVAS)
+        val inset = (CANVAS - ICON) / 2f
+        Canvas(bmp).drawPath(IconRenderer.shapePath(CANVAS.toFloat(), inset), Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
+        return bmp
+    }
+
+    /** Places a rendered icon (any size) at 148 px in the middle of a transparent 240 px canvas. */
+    fun onCanvas(icon: Bitmap): Bitmap {
+        val bmp = createBitmap(CANVAS, CANVAS)
+        val o = (CANVAS - ICON) / 2
+        Canvas(bmp).drawBitmap(icon, null, android.graphics.Rect(o, o, o + ICON, o + ICON), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
         return bmp
     }
 
