@@ -6,15 +6,16 @@ The UI is in **English and Hungarian** and follows the phone's language.
 ## Features
 
 ### Icons
-- Six styles: **Material You** (Monet-tinted, uses Android 13 themed icons when available), **Dot Matrix** (Nothing-style 28×28 LEDs with a red dot), **Full colour 1:1**, **OriginOS Glass**, **AMOLED Gloss**, **Colour + cushion**.
-- Icon size slider (85–130 %).
-- Any installed ADW / Nova-compatible **icon pack** can be used as the source.
-- Per-app replacement: choose any icon from a pack, or your own image.
-- Ways to get the icons on the home screen:
-  - **Pinned shortcuts**, one by one or as a batch.
-  - **1×1 icon widget**, which has no shortcut badge.
-  - **Apply with Themes** (OriginOS 7): the icon set is placed as an unpacked theme in the Themes app's folder, and the Themes preview opens. Tap *Apply* there to change the icons everywhere. Needs "All files access".
-  - **Export as an icon theme (.itz)** file.
+- **12 ready-made looks**: Liquid Glass, Glass icons, Clear glass, Material You, Icon only, White glyph, Glass glyph only, Dot Matrix, Full colour 1:1, AMOLED, Pastel, Dark frost.
+- **Look editor** (save as many of your own looks as you like):
+  - Shape: squircle, circle, rounded with adjustable corners, square, pebble, teardrop, hexagon; size on the home screen.
+  - Background: none, the app's own, solid, gradient, **liquid glass**. The colour can be custom, taken from the icon, or from the wallpaper (Monet). Opacity is adjustable, so the wallpaper shows through.
+  - Icon: original, single colour, **glass**, dot matrix. Size can be adjusted, and the app's own coloured plate can be cut away so only the symbol is left.
+  - Effects: glass rim, highlight, shadow.
+- Works with every launcher entry, system apps included (e.g. Phone and Contacts separately). vivo system apps are also written under their alternative package names, so OriginOS picks them up.
+- Any installed ADW / Nova-compatible icon pack can be used as the source. Icons can also be replaced one by one, from a pack or from your own image.
+- **Apply with Themes** (OriginOS 7): the icon set is placed as an unpacked theme in the Themes app's folder, and the Themes preview opens. Tap *Apply* there. Needs "All files access".
+- Other ways to use the icons: pinned shortcuts, the 1×1 icon widget, or an `.itz` export.
 
 ### Themes (.itz)
 - Open any `.itz` file and see its title, author, preview and contents, then pass it to the Themes app.
