@@ -231,7 +231,10 @@ private fun buildFullTheme(
     if (includeIcons) {
         val engine = App.instance.iconEngine
         AppRepository.launchableApps(context).forEach { a ->
-            runCatching { icons[a.packageName] = engine.render(a, size = 192) }
+            runCatching {
+                val bmp = engine.render(a, size = 192)
+                com.prophet1218.originosicon.icons.VivoAliases.iconNames(a).forEach { icons.putIfAbsent(it, bmp) }
+            }
         }
     }
     val wall = wallpaper?.let { ThemeFiles.loadBitmap(context, it) }

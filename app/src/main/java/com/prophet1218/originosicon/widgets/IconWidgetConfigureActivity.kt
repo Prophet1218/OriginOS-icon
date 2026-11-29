@@ -73,12 +73,12 @@ class IconWidgetConfigureActivity : ComponentActivity() {
                             }
                         } else {
                             LazyVerticalGrid(columns = GridCells.Adaptive(84.dp)) {
-                                items(list, key = { it.packageName }) { app ->
+                                items(list, key = { it.id }) { app ->
                                     Column(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         modifier = Modifier.clickable { choose(app) }.padding(8.dp),
                                     ) {
-                                        StyledAppIcon(app, prefs.iconStyle, prefs.iconScale, prefs.iconPack, prefs.overrideVersion)
+                                        StyledAppIcon(app, prefs.iconConfig, prefs.iconPack, prefs.overrideVersion)
                                         Text(
                                             app.label,
                                             style = MaterialTheme.typography.labelSmall,
@@ -96,7 +96,7 @@ class IconWidgetConfigureActivity : ComponentActivity() {
     }
 
     private fun choose(app: AppEntry) {
-        App.instance.prefs.setWidgetApp(widgetId, app.packageName)
+        App.instance.prefs.setWidgetApp(widgetId, app.id)
         val mgr = AppWidgetManager.getInstance(this)
         mgr.updateAppWidget(widgetId, IconWidgetProvider.views(this, widgetId))
         setResult(Activity.RESULT_OK, resultIntent())

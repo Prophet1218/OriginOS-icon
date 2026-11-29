@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.prophet1218.originosicon.App
 import com.prophet1218.originosicon.icons.AppEntry
-import com.prophet1218.originosicon.icons.IconStyle
+import com.prophet1218.originosicon.icons.IconConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -29,16 +29,15 @@ import kotlinx.coroutines.withContext
 @Composable
 fun StyledAppIcon(
     app: AppEntry,
-    style: IconStyle,
-    scale: Int,
+    cfg: IconConfig,
     pack: String?,
     version: Int,
     modifier: Modifier = Modifier,
     size: Dp = 56.dp,
 ) {
-    val bitmap by produceState<Bitmap?>(null, app.packageName, style, scale, pack, version) {
+    val bitmap by produceState<Bitmap?>(null, app.id, cfg, pack, version) {
         value = withContext(Dispatchers.Default) {
-            runCatching { App.instance.iconEngine.render(app, style, scale, pack) }.getOrNull()
+            runCatching { App.instance.iconEngine.render(app, cfg, pack) }.getOrNull()
         }
     }
     Box(modifier.size(size)) {

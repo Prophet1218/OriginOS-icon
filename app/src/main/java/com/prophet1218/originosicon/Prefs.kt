@@ -2,21 +2,35 @@ package com.prophet1218.originosicon
 
 import android.content.Context
 import androidx.core.content.edit
-import com.prophet1218.originosicon.icons.IconStyle
+import com.prophet1218.originosicon.icons.IconConfig
+import com.prophet1218.originosicon.icons.IconPresets
+import org.json.JSONArray
+import org.json.JSONObject
 import com.prophet1218.originosicon.widgets.WidgetStyle
 
 /** Small SharedPreferences wrapper for every persisted setting of the app. */
 class Prefs(context: Context) {
     private val sp = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
-    var iconStyle: IconStyle
-        get() = IconStyle.entries.firstOrNull { it.name == sp.getString(KEY_STYLE, null) } ?: IconStyle.MATERIAL_YOU
-        set(value) = sp.edit { putString(KEY_STYLE, value.name) }
+    var iconConfig: IconConfig
+        get() = IconConfig.fromJson(sp.getString(KEY_CONFIG, null)) ?: IconPresets.all.first().config
+        set(value) = sp.edit { putString(KEY_CONFIG, value.toJson()) }
 
-    /** Glyph scale inside the icon shape, 85..130 (%). */
-    var iconScale: Int
-        get() = sp.getInt(KEY_SCALE, 100).coerceIn(MIN_SCALE, MAX_SCALE)
-        set(value) = sp.edit { putInt(KEY_SCALE, value.coerceIn(MIN_SCALE, MAX_SCALE)) }
+    /** User-saved looks: name -> config. */
+    var savedLooks: List<Pair<String, IconConfig>>
+        get() {
+            val arr = try { JSONArray(sp.getString(KEY_SAVED, "[]")) } catch (e: Exception) { JSONArray() }
+            return (0 until arr.length()).mapNotNull { i ->
+                val o = arr.optJSONObject(i) ?: return@mapNotNull null
+                val cfg = IconConfig.fromJson(o.optString("config")) ?: return@mapNotNull null
+                o.optString("name") to cfg
+            }
+        }
+        set(value) {
+            val arr = JSONArray()
+            value.forEach { (n, c) -> arr.put(JSONObject().put("name", n).put("config", c.toJson())) }
+            sp.edit { putString(KEY_SAVED, arr.toString()) }
+        }
 
     /** Package name of the selected third-party icon pack, or null for the apps' own icons. */
     var iconPack: String?
@@ -47,10 +61,8 @@ class Prefs(context: Context) {
     }
 
     companion object {
-        const val MIN_SCALE = 85
-        const val MAX_SCALE = 130
-        private const val KEY_STYLE = "icon_style"
-        private const val KEY_SCALE = "icon_scale"
+        private const val KEY_CONFIG = "icon_config"
+        private const val KEY_SAVED = "saved_looks"
         private const val KEY_PACK = "icon_pack"
         private const val KEY_WIDGET_STYLE = "widget_style"
         private const val KEY_OVERRIDE = "override_"

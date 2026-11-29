@@ -12,19 +12,19 @@ import android.util.LruCache
 import com.prophet1218.originosicon.Prefs
 import java.io.File
 
-/** Resolves which artwork an app should use and renders it in the current style. */
+/** Resolves which artwork an app should use and renders it with the current look. */
 class IconEngine(private val context: Context, private val prefs: Prefs) {
 
-    private val cache = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
+    private val cache = object : LruCache<String, Bitmap>(32 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
 
-    private fun key(app: AppEntry, style: IconStyle, scale: Int, pack: String?, size: Int) =
-        "${app.packageName}|$style|$scale|$pack|${prefs.overrideVersion}|$size"
+    /** Overrides are keyed by launcher entry id, with the package name as fallback. */
+    private fun overrideFor(app: AppEntry) = prefs.override(app.id) ?: prefs.override(app.packageName)
 
-    /** Source drawable + whether it came from an icon pack. */
+    /** Source drawable + whether it came from an icon pack / custom image. */
     fun source(app: AppEntry, pack: String? = prefs.iconPack): Pair<Drawable, Boolean> {
-        prefs.override(app.packageName)?.let { ov ->
+        overrideFor(app)?.let { ov ->
             when {
                 ov.startsWith("pack:") -> {
                     val rest = ov.removePrefix("pack:")
@@ -47,15 +47,14 @@ class IconEngine(private val context: Context, private val prefs: Prefs) {
 
     fun render(
         app: AppEntry,
-        style: IconStyle = prefs.iconStyle,
-        scale: Int = prefs.iconScale,
+        cfg: IconConfig = prefs.iconConfig,
         pack: String? = prefs.iconPack,
         size: Int = IconRenderer.DEFAULT_SIZE,
     ): Bitmap {
-        val k = key(app, style, scale, pack, size)
+        val k = "${app.id}|${cfg.hashCode()}|$pack|${prefs.overrideVersion}|$size"
         cache.get(k)?.let { return it }
         val (src, fromPack) = source(app, pack)
-        val bmp = IconRenderer.render(context, src, style, scale, size, fromPack)
+        val bmp = IconRenderer.render(context, src, cfg, size, fromPack)
         cache.put(k, bmp)
         return bmp
     }
@@ -63,17 +62,24 @@ class IconEngine(private val context: Context, private val prefs: Prefs) {
     fun clearCache() = cache.evictAll()
 
     /** Saves a user-picked image as this app's custom icon. */
-    fun saveCustomImage(pkg: String, bitmap: Bitmap) {
+    fun saveCustomImage(app: AppEntry, bitmap: Bitmap) {
         val dir = File(context.filesDir, "custom_icons").apply { mkdirs() }
-        val f = File(dir, "$pkg.png")
+        val f = File(dir, app.id.replace('/', '_') + ".png")
         f.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        prefs.setOverride(pkg, "file:${f.absolutePath}")
+        prefs.setOverride(app.id, "file:${f.absolutePath}")
+    }
+
+    fun setPackOverride(app: AppEntry, packPkg: String, name: String) =
+        prefs.setOverride(app.id, "pack:$packPkg:$name")
+
+    fun hasOverride(app: AppEntry) = overrideFor(app) != null
+
+    fun resetOverride(app: AppEntry) {
+        prefs.setOverride(app.id, null)
+        prefs.setOverride(app.packageName, null)
     }
 
     // ---------------------------------------------------------------- home screen
-
-    fun canPinShortcuts(): Boolean =
-        context.getSystemService(ShortcutManager::class.java)?.isRequestPinShortcutSupported == true
 
     /** Asks the launcher to add a home-screen shortcut with the styled icon. */
     fun pinShortcut(app: AppEntry): Boolean {

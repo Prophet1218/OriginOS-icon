@@ -12,6 +12,8 @@ import android.os.Environment
 import android.os.Parcelable
 import android.provider.Settings
 import androidx.core.graphics.createBitmap
+import com.prophet1218.originosicon.icons.BgMode
+import com.prophet1218.originosicon.icons.IconConfig
 import com.prophet1218.originosicon.icons.IconRenderer
 import java.io.File
 import java.io.Serializable
@@ -84,9 +86,10 @@ object VivoThemeInstaller {
     class Staged(val id: String, val title: String, val folder: File, val preview: File)
 
     /**
-     * Writes the unpacked icon theme. [icons] maps package name -> (activity class names, bitmap).
+     * Writes the unpacked icon theme. [icons] maps theme file names (without .png) to finished
+     * 240 px canvases (see [onCanvas]).
      */
-    fun stageIcons(title: String, icons: Map<String, Pair<List<String>, Bitmap>>, preview: Bitmap, log: StringBuilder): Staged {
+    fun stageIcons(title: String, icons: Map<String, Bitmap>, cfg: IconConfig, preview: Bitmap, log: StringBuilder): Staged {
         val root = File(Environment.getExternalStorageDirectory(), THEME_ROOT)
         if (!root.exists() && !root.mkdirs()) error("Cannot create $root")
         // Only keep our latest folder around.
@@ -98,21 +101,13 @@ object VivoThemeInstaller {
 
         File(folder, "description.xml").writeText(descriptionXml(id, title), Charsets.UTF_8)
 
-        var count = 0
-        icons.forEach { (pkg, value) ->
-            val (activities, bmp) = value
-            val bytes = bmp.png()
-            File(folder, "icons/$pkg.png").writeBytes(bytes); count++
-            activities.forEach { cls ->
-                File(folder, "icons/$pkg#$cls.png").writeBytes(bytes)
-                if (cls.startsWith("$pkg.")) File(folder, "icons/$pkg#${cls.removePrefix(pkg)}.png").writeBytes(bytes)
-            }
-        }
+        icons.forEach { (name, bmp) -> File(folder, "icons/${name.replace('/', '_')}.png").writeBytes(bmp.png()) }
+        val count = icons.size
 
         File(folder, "launcher/iconsize.xml").writeText(ICON_SIZE_XML)
         val transparent = createBitmap(CANVAS, CANVAS).png()
-        val mask = shapeBitmap(Color.WHITE).png()
-        val plate = shapeBitmap(Color.BLACK).png()
+        val mask = (if (cfg.bg == BgMode.NONE) fullMask() else shapeBitmap(Color.WHITE, cfg)).png()
+        val plate = shapeBitmap(Color.BLACK, cfg).png()
         TRANSPARENT_LAUNCHER.forEach { File(folder, "launcher/$it.png").writeBytes(transparent) }
         MASK_LAUNCHER.forEach { File(folder, "launcher/$it.png").writeBytes(mask) }
         BG_LAUNCHER.forEach { File(folder, "launcher/$it.png").writeBytes(plate) }
@@ -128,18 +123,25 @@ object VivoThemeInstaller {
     }
 
     /** The icon shape (148 px) centred on the 240 px canvas. */
-    private fun shapeBitmap(color: Int): Bitmap {
+    private fun shapeBitmap(color: Int, cfg: IconConfig): Bitmap {
         val bmp = createBitmap(CANVAS, CANVAS)
-        val inset = (CANVAS - ICON) / 2f
-        Canvas(bmp).drawPath(IconRenderer.shapePath(CANVAS.toFloat(), inset), Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
+        val inset = (CANVAS - iconPx(cfg)) / 2f
+        Canvas(bmp).drawPath(IconRenderer.shapePath(CANVAS.toFloat(), inset, cfg), Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
         return bmp
     }
 
-    /** Places a rendered icon (any size) at 148 px in the middle of a transparent 240 px canvas. */
-    fun onCanvas(icon: Bitmap): Bitmap {
+    /** With no background nothing should be clipped: a mask covering the whole canvas. */
+    private fun fullMask(): Bitmap = createBitmap(CANVAS, CANVAS).apply { eraseColor(Color.WHITE) }
+
+    /** Icon diameter on the 240 px canvas for this look (148 px at 100 %). */
+    fun iconPx(cfg: IconConfig): Int = (ICON * cfg.themeSize.coerceIn(80, 115) / 100f).toInt().coerceAtMost(CANVAS)
+
+    /** Places a rendered icon at [iconPx] in the middle of a transparent 240 px canvas. */
+    fun onCanvas(icon: Bitmap, cfg: IconConfig): Bitmap {
         val bmp = createBitmap(CANVAS, CANVAS)
-        val o = (CANVAS - ICON) / 2
-        Canvas(bmp).drawBitmap(icon, null, android.graphics.Rect(o, o, o + ICON, o + ICON), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+        val px = iconPx(cfg)
+        val o = (CANVAS - px) / 2
+        Canvas(bmp).drawBitmap(icon, null, android.graphics.Rect(o, o, o + px, o + px), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
         return bmp
     }
 
